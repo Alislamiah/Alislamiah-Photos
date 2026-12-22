@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photos - Alislamiah</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial}
+body{background:#07111f;color:#f5f8ff;min-height:100vh;overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer}
+/* SPLASH SCREEN - intro.png only */
+#splash{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;display:block;z-index:9999}
+#app{display:none;min-height:100vh;padding-bottom:85px}
+.topbar{height:68px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;background:#0b1728;border-bottom:1px solid #ffffff10;position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:38px;height:38px;object-fit:contain;border-radius:10px}.brand strong{font-size:20px;letter-spacing:.3px}.brand small{display:block;color:#7189a9;font-size:10px}
+.top-actions{display:flex;gap:9px}.icon-btn{width:40px;height:40px;border:1px solid #ffffff15;border-radius:12px;background:#ffffff09;color:white;font-size:19px}
+.content{max-width:1250px;margin:auto;padding:25px 19px}.welcome{margin-bottom:22px}.welcome h1{font-size:28px;margin-bottom:7px}.welcome p{color:#8197b5;font-size:14px}
+.searchbox{display:flex;align-items:center;gap:10px;background:#101f33;border:1px solid #ffffff12;border-radius:14px;padding:0 15px;margin:20px 0 23px;height:51px}
+.searchbox span{font-size:19px;color:#829ab9}.searchbox input{background:none;border:0;outline:none;color:white;width:100%;font-size:14px}.searchbox input::placeholder{color:#7187a3}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}.section-head h2{font-size:19px}.section-head span{font-size:12px;color:#7892b2}
+.tabs{display:flex;gap:9px;overflow-x:auto;padding-bottom:5px;margin:18px 0}.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;padding:10px 17px;border-radius:12px;border:1px solid #ffffff13;background:#101e31;color:#a9bad1;font-size:13px}
+.tabs button.active{background:#0878ee;color:white;border-color:#0878ee}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0}
+.stat{background:linear-gradient(145deg,#10243c,#0c192b);border:1px solid #ffffff10;border-radius:16px;padding:15px 12px}
+.stat-icon{font-size:21px;margin-bottom:9px}.stat strong{font-size:22px;display:block}.stat small{color:#8198b5;font-size:12px}
+.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.media-card{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#122238;border:1px solid #ffffff0c;cursor:pointer}
+.media-card img,.media-card video{width:100%;height:100%;object-fit:cover;display:block}
+.media-card .video-mark{position:absolute;top:9px;right:9px;background:#0009;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.media-card .favorite-mark{position:absolute;top:9px;left:9px;font-size:16px;text-shadow:0 2px 5px #000}
+.media-card .media-name{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000b);padding:22px 8px 8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:55px 15px;text-align:center;background:#0c192a;border:1px dashed #ffffff20;border-radius:18px;color:#8197b5;grid-column:1/-1}
+.empty .empty-icon{font-size:43px;margin-bottom:15px}.empty h3{color:white;margin-bottom:8px;font-size:17px}.empty p{font-size:13px;line-height:1.8}
+.add-box{border:1px solid #0878ee55;background:linear-gradient(120deg,#0878ee18,#00c3ff08);border-radius:17px;padding:18px;margin:22px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.add-box h3{font-size:15px;margin-bottom:5px}.add-box p{font-size:12px;color:#91a7c4}
+.primary-btn{border:0;background:linear-gradient(135deg,#0878ee,#00c3ff);color:white;padding:12px 17px;border-radius:11px;font-weight:700;white-space:nowrap;font-size:13px}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.album-card{background:#101f33;border:1px solid #ffffff12;border-radius:15px;overflow:hidden;cursor:pointer}
+.album-cover{height:115px;background:#152942;display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden}
+.album-cover img{width:100%;height:100%;object-fit:cover}.album-info{padding:12px}.album-info strong{font-size:14px}.album-info small{display:block;color:#8096b2;font-size:11px;margin-top:5px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:72px;background:#0b1728f5;border-top:1px solid #ffffff13;display:flex;justify-content:space-around;align-items:center;z-index:60;backdrop-filter:blur(18px)}
+.nav-btn{background:none;border:0;color:#8296b2;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;min-width:55px}
+.nav-btn .nav-icon{font-size:21px}.nav-btn.active{color:#20aaff}.nav-btn.active .nav-icon{transform:translateY(-2px)}
+#viewer{position:fixed;inset:0;background:#03070d;z-index:200;display:none;flex-direction:column}
+.viewer-header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:#0a1422}
+.viewer-header button{background:#ffffff10;border:0;color:white;width:39px;height:39px;border-radius:11px;font-size:19px}
+.viewer-content{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+.viewer-content img,.viewer-content video{max-width:100%;max-height:100%;object-fit:contain}
+.viewer-footer{padding:15px 20px;background:#0a1422;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9db1ca}
+.settings-list{display:flex;flex-direction:column;gap:10px}
+.setting{display:flex;align-items:center;justify-content:space-between;padding:17px;background:#101f33;border:1px solid #ffffff10;border-radius:13px}
+.setting strong{font-size:14px}.setting small{display:block;color:#8197b5;font-size:11px;margin-top:5px}
+.setting button{background:#ffffff12;color:white;border:0;border-radius:9px;padding:9px 13px;font-size:12px}
+#menu{position:fixed;inset:0;background:#0009;z-index:150;display:none}
+.menu-panel{position:absolute;top:0;right:0;bottom:0;width:min(300px,85%);background:#0d192b;padding:23px;box-shadow:-15px 0 40px #0005}
+.menu-head{display:flex;align-items:center;gap:12px;padding:10px 0 25px}.menu-head img{width:45px;height:45px;object-fit:contain}.menu-head strong{font-size:18px}
+.menu-item{width:100%;padding:15px;text-align:right;color:#c3d2e6;background:#ffffff08;border:1px solid #ffffff0b;border-radius:12px;margin-bottom:10px;font-size:14px}
+.menu-item span{margin-left:10px}.user-info{padding:15px;background:#ffffff08;border-radius:12px;margin:15px 0 22px;overflow-wrap:anywhere}
+.user-info strong{font-size:13px}.user-info small{display:block;color:#8197b5;font-size:12px;margin-top:6px}
+@media(min-width:700px){.media-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.album-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.content{padding:35px 30px}}
+@media(max-width:370px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{gap:6px}.stat{padding:12px 8px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<img id="splash" src="intro.png" alt="">
+<script>
+setTimeout(()=>{
+  document.getElementById('splash').style.display='none';
+  document.getElementById('app').style.display='block';
+},5000);
+</script>
+
+<div id="app">
+<header class="topbar">
+  <div class="brand"><img src="icon.png" alt="Photos"><div><strong>Photos</strong><small>by Alislamiah</small></div></div>
+  <div class="top-actions"><button class="icon-btn" id="langBtn" onclick="cycleLang()">🌐</button><button class="icon-btn" onclick="openSearch()">⌕</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div>
+</header>
+
+<main class="content">
+<section id="homePage">
+  <div class="welcome"><h1>صورك، في مكان واحد.</h1><p>مرحباً بك في Photos by Alislamiah</p></div>
+  <div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="ابحث في صورك..."></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-icon">▧</div><strong id="photoCount">0</strong><small>الصور</small></div>
+    <div class="stat"><div class="stat-icon">▷</div><strong id="videoCount">0</strong><small>الفيديوهات</small></div>
+    <div class="stat"><div class="stat-icon">♡</div><strong id="favoriteCount">0</strong><small>المفضلة</small></div>
+  </div>
+  <div class="add-box"><div><h3>الصور والفيديوهات</h3><p>استعراض مباشر من جهازك، بلا رفع وبلا حفظ</p></div>
+  <button class="primary-btn" onclick="document.getElementById('filePicker').click()">استعراض مباشر</button></div>
+  <input type="file" id="filePicker" accept="image/*,video/*" multiple hidden>
+  <div class="section-head"><h2 id="recentsTitle">Recents</h2><span id="recentsCount"></span></div><div class="media-grid" id="recentsGrid"></div>
+  <div class="section-head"><h2 id="sectionTitle">أحدث الوسائط</h2><span id="mediaCountLabel">0 عنصر</span></div>
+  <div class="tabs">
+    <button class="active" data-filter="all">الكل</button><button data-filter="image">الصور</button>
+    <button data-filter="video">الفيديوهات</button><button data-filter="favorite">المفضلة</button>
+  </div>
+  <div class="media-grid" id="mediaGrid"></div>
+</section>
+
+<section id="albumsPage" style="display:none">
+  <div class="welcome"><h1>الألبومات</h1><p>اكتشف مجموعات الصور والفيديوهات الخاصة بك</p></div>
+  <div class="album-grid" id="albumGrid"></div>
+</section>
+
+<section id="favoritesPage" style="display:none">
+  <div class="welcome"><h1>المفضلة ♡</h1><p>الوسائط التي قمت بحفظها في المفضلة</p></div>
+  <div class="media-grid" id="favoritesGrid"></div>
+</section>
+
+<section id="settingsPage" style="display:none">
+  <div class="welcome"><h1>الإعدادات</h1><p>إدارة تطبيق Photos</p></div>
+  <div class="settings-list">
+    <div class="setting"><div><strong>الحساب</strong><small id="accountEmail">...</small></div><button>عرض</button></div>
+    <div class="setting"><div><strong>التخزين المحلي</strong><small>الوسائط محفوظة على هذا الجهاز داخل التطبيق</small></div><span>▧</span></div>
+    <div class="setting"><div><strong>عدد الوسائط</strong><small id="settingsCount">0 عنصر</small></div><span>▤</span></div>
+    <div class="setting"><div><strong>حول Photos</strong><small>Photos by Alislamiah</small></div><span>ⓘ</span></div>
+    <div class="setting"><div><strong>المطور</strong><small>Alislamiah</small></div><img src="icon.png" width="32" alt=""></div>
+    <div class="setting"><div><strong>تسجيل الخروج</strong><small>الخروج من حسابك</small></div><button onclick="logout()">خروج</button></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="homePage"><span class="nav-icon">⌂</span>الرئيسية</button>
+  <button class="nav-btn" data-page="albumsPage"><span class="nav-icon">▦</span>الألبومات</button>
+  <button class="nav-btn" data-page="favoritesPage"><span class="nav-icon">♡</span>المفضلة</button>
+  <button class="nav-btn" data-page="settingsPage"><span class="nav-icon">⚙</span>الإعدادات</button>
+</nav>
+</div>
+
+<div id="viewer">
+  <div class="viewer-header"><button onclick="closeViewer()">×</button><strong id="viewerTitle">Photos</strong><span><button id="viewerShare" onclick="shareCurrent()">↗</button> <button id="viewerFavorite" onclick="toggleCurrentFavorite()">♡</button></span></div>
+  <div class="viewer-content" id="viewerContent"></div>
+  <div class="viewer-footer"><span>Photos by Alislamiah</span><span id="viewerDetails"></span></div>
+</div>
+
+<div id="menu" onclick="if(event.target===this)toggleMenu()">
+  <div class="menu-panel">
+    <div class="menu-head"><img src="icon.png" alt=""><div><strong>Photos</strong><small style="display:block;color:#7189a9">Alislamiah</small></div></div>
+    <div class="user-info"><strong id="menuName">User</strong><small id="menuEmail">...</small></div>
+    <button class="menu-item" onclick="toggleMenu();goPage('homePage')"><span>⌂</span>الرئيسية</button>
+    <button class="menu-item" onclick="toggleMenu();goPage('albumsPage')"><span>▦</span>الألبومات</button>
+    <button class="menu-item" onclick="toggleMenu();goPage('favoritesPage')"><span>♡</span>المفضلة</button>
+    <button class="menu-item" onclick="toggleMenu();goPage('settingsPage')"><span>⚙</span>Settings</button>
+    <button class="menu-item" onclick="logout()"><span>↪</span>تسجيل الخروج</button>
+  </div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabaseClient=createClient("https://iinymsdcxkviigpvcurj.supabase.co","sb_publishable_sN6tKiMytU1GVsPLcw2h-Q_KIY8LVzA");
+const firebaseConfig={apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",authDomain:"alislamiah-ai-34202.firebaseapp.com",projectId:"alislamiah-ai-34202",storageBucket:"alislamiah-ai-34202.firebasestorage.app",messagingSenderId:"683051452829",appId:"1:683051452829:web:e96e40422c7f31e563c774",measurementId:"G-LFQLND010S"};
+const appFirebase=initializeApp(firebaseConfig);const auth=getAuth(appFirebase);
+const $=id=>document.getElementById(id);
+let currentUser=null,media=[],currentFilter="all",currentItem=null,db=null,objectUrls=[],authChecked=false;
+function openDatabase(){return new Promise((resolve,reject)=>{const r=indexedDB.open("AlislamiahPhotosDB",1);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains("media"))d.createObjectStore("media",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+const store=m=>db.transaction("media",m).objectStore("media");
+const saveMedia=item=>new Promise((res,rej)=>{const r=store("readwrite").put(item);r.onsuccess=res;r.onerror=()=>rej(r.error)});
+const readAllMedia=()=>new Promise((res,rej)=>{const r=store("readonly").getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const favoriteKey=()=>"alislamiah_photos_favorites_"+currentUser.uid;
+function getFavorites(){try{return JSON.parse(localStorage.getItem(favoriteKey())||"[]")}catch{return[]}}
+const isFavorite=id=>getFavorites().includes(id);
+function toggleFavorite(id){let f=getFavorites();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.setItem(favoriteKey(),JSON.stringify(f));renderAll()}
+let sessionChecked=false;
+async function enterWithSession(u){ // جلسة تلقائية، بلا إعادة تسجيل دخول
+  currentUser={uid:u.id,...u};
+  localStorage.setItem("alislamiah_current_user",JSON.stringify({id:u.id,name:u.name,email:u.email,photoURL:u.photoURL||"",provider:u.provider||""}));
+  $("menuName").textContent=u.name||"Photos User";$("menuEmail").textContent=u.email||"";$("accountEmail").textContent=u.email||"";
+  await showApplication();
+}
+onAuthStateChanged(auth,async user=>{
+  if(sessionChecked)return;
+  if(user){sessionChecked=true;await enterWithSession({id:user.uid,name:user.displayName||user.email?.split("@")[0]||"User",email:user.email,photoURL:user.photoURL||"",provider:"firebase"});return}
+  try{ // جلسة مداد تلقائياً من نفس النطاق
+    const {data}=await supabaseClient.auth.getSession();
+    const mu=data?.session?.user;
+    if(mu){sessionChecked=true;const m=mu.user_metadata||{};
+      await enterWithSession({id:"midad-"+mu.id,name:m.full_name||m.name||mu.email?.split("@")[0]||"مستخدم مداد",email:mu.email||"",photoURL:m.avatar_url||m.picture||"",provider:"midad"});return}
+  }catch(e){console.error(e)}
+  try{const saved=JSON.parse(localStorage.getItem("alislamiah_current_user")||"null");
+    if(saved?.id){sessionChecked=true;await enterWithSession(saved);return}}catch(e){}
+  sessionChecked=true;window.location.replace("signin.html");
+});
+async function showApplication(){if(authChecked)return;authChecked=true;$("app").style.display="block";applyLang()}
+$("filePicker").addEventListener("change",e=>{
+  // استعراض مباشر فقط: لا رفع، لا حفظ في IndexedDB
+  const files=[...e.target.files];if(!files.length)return;
+  media=files.filter(f=>f.type.startsWith("image/")||f.type.startsWith("video/"))
+    .map(file=>({id:crypto.randomUUID(),name:file.name,type:file.type.startsWith("video/")?"video":"image",mime:file.type,size:file.size,date:new Date(file.lastModified).toISOString(),blob:file}));
+  e.target.value="";renderAll();
+});
+function getURL(item){const u=URL.createObjectURL(item.blob);objectUrls.push(u);return u}
+function clearOldUrls(){objectUrls.forEach(u=>URL.revokeObjectURL(u));objectUrls=[]}
+function makeCard(item){const c=document.createElement("div");c.className="media-card";const url=getURL(item);
+  if(item.type==="image"){const i=document.createElement("img");i.src=url;i.loading="lazy";i.alt=item.name;c.appendChild(i)}
+  else{const v=document.createElement("video");v.src=url;v.muted=true;v.preload="metadata";c.appendChild(v);const m=document.createElement("div");m.className="video-mark";m.textContent="▶";c.appendChild(m)}
+  if(isFavorite(item.id)){const h=document.createElement("div");h.className="favorite-mark";h.textContent="♥";c.appendChild(h)}
+  const n=document.createElement("div");n.className="media-name";n.textContent=item.name;c.appendChild(n);
+  c.addEventListener("click",()=>openViewer(item.id));return c}
+function filteredMedia(filter,query=""){let r=[...media];
+  if(filter==="image")r=r.filter(x=>x.type==="image");if(filter==="video")r=r.filter(x=>x.type==="video");if(filter==="favorite")r=r.filter(x=>isFavorite(x.id));
+  if(query)r=r.filter(x=>x.name.toLowerCase().includes(query.toLowerCase()));
+  return r.sort((a,b)=>new Date(b.date)-new Date(a.date))}
+function renderGrid(c,items){c.innerHTML="";if(!items.length){c.innerHTML=`<div class="empty"><div class="empty-icon">▧</div><h3>لا توجد وسائط هنا</h3><p>أضف الصور والفيديوهات من جهازك لتظهر في هذه المساحة.</p></div>`;return}items.forEach(i=>c.appendChild(makeCard(i)))}
+function renderHome(){const q=$("searchInput").value.trim();const items=filteredMedia(currentFilter,q);
+  $("mediaCountLabel").textContent=items.length+" عنصر";$("sectionTitle").textContent=q?"نتائج البحث":"أحدث الوسائط";
+  renderGrid($("mediaGrid"),items);
+  $("photoCount").textContent=media.filter(x=>x.type==="image").length;
+  $("videoCount").textContent=media.filter(x=>x.type==="video").length;
+  $("favoriteCount").textContent=getFavorites().length;$("settingsCount").textContent=media.length+" عنصر"}
+function renderAlbums(){const g=$("albumGrid");g.innerHTML="";
+  if(!media.length){g.innerHTML=`<div class="empty"><div class="empty-icon">▦</div><h3>لا توجد ألبومات بعد</h3><p>أضف بعض الصور لتبدأ في إنشاء ألبوماتك.</p></div>`;return}
+  [{id:"all",name:"كل الوسائط",items:media},{id:"image",name:"الصور",items:media.filter(x=>x.type==="image")},{id:"video",name:"الفيديوهات",items:media.filter(x=>x.type==="video")},{id:"favorite",name:"المفضلة",items:media.filter(x=>isFavorite(x.id))}]
+  .forEach(t=>{if(!t.items.length&&t.id!=="all")return;const card=document.createElement("div");card.className="album-card";
+    card.onclick=()=>{currentFilter=t.id;document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));document.querySelector(`.tabs button[data-filter="${t.id}"]`)?.classList.add("active");goPage("homePage")};
+    const cover=document.createElement("div");cover.className="album-cover";
+    t.items.slice(0,4).forEach(i=>{const img=document.createElement("img");img.src=getURL(i);cover.appendChild(img)});
+    while(cover.children.length<4){const e=document.createElement("div");e.style.background="#1a2d45";cover.appendChild(e)}
+    const info=document.createElement("div");info.className="album-info";info.innerHTML=`<strong>${t.name}</strong><small>${t.items.length} عنصر</small>`;
+    card.append(cover,info);g.appendChild(card)})}
+function renderFavorites(){renderGrid($("favoritesGrid"),media.filter(x=>isFavorite(x.id)))}
+function renderAll(){clearOldUrls();renderHome();renderAlbums();renderFavorites();renderRecents()}
+let recents=[];
+function renderRecents(){const g=$("recentsGrid");g.innerHTML="";
+  $("recentsCount").textContent=recents.length?recents.length+"":"";
+  if(!recents.length){g.innerHTML=`<div class="empty"><p>${T[lang].recentsEmpty}</p></div>`;return}
+  recents.forEach(i=>g.appendChild(makeCard(i)))}
+async function shareItem(item){const file=item.blob instanceof File?item.blob:new File([item.blob],item.name,{type:item.mime});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:item.name})}
+  else{const a=document.createElement("a");a.href=getURL(item);a.download=item.name;a.click()}}
+function shareCurrent(){if(currentItem)shareItem(currentItem)}
+const T={
+ ar:{dir:"rtl",welcome:"صورك، في مكان واحد.",sub:"مرحباً بك في Photos by Alislamiah",search:"ابحث في صورك...",photos:"الصور",videos:"الفيديوهات",favs:"المفضلة",browse:"استعراض مباشر",browseSub:"استعراض مباشر من جهازك، بلا رفع وبلا حفظ",media:"الصور والفيديوهات",latest:"أحدث الوسائط",recents:"الأخيرة",recentsEmpty:"الصور والفيديوهات التي تراها ستظهر هنا",all:"الكل",home:"الرئيسية",albums:"الألبومات",settings:"الإعدادات",item:"عنصر",empty:"لا توجد وسائط هنا",emptySub:"استعرض الصور والفيديوهات مباشرة من جهازك لتظهر هنا."},
+ en:{dir:"ltr",welcome:"Your photos, in one place.",sub:"Welcome to Photos by Alislamiah",search:"Search your photos...",photos:"Photos",videos:"Videos",favs:"Favorites",browse:"Browse directly",browseSub:"Direct viewing from your device, no upload, no saving",media:"Photos & Videos",latest:"Latest media",recents:"Recents",recentsEmpty:"Photos and videos you view will appear here",all:"All",home:"Home",albums:"Albums",settings:"Settings",item:"items",empty:"No media here",emptySub:"Browse photos and videos directly from your device to see them here."},
+ fr:{dir:"ltr",welcome:"Vos photos, au même endroit.",sub:"Bienvenue dans Photos by Alislamiah",search:"Rechercher vos photos...",photos:"Photos",videos:"Vidéos",favs:"Favoris",browse:"Parcourir directement",browseSub:"Affichage direct depuis votre appareil, sans envoi ni sauvegarde",media:"Photos et vidéos",latest:"Médias récents",recents:"Récents",recentsEmpty:"Les photos et vidéos consultées apparaîtront ici",all:"Tout",home:"Accueil",albums:"Albums",settings:"Paramètres",item:"éléments",empty:"Aucun média ici",emptySub:"Parcourez directement les photos et vidéos de votre appareil."}};
+let lang=localStorage.getItem("alislamiah_photos_lang")||"ar";
+function applyLang(){const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+  localStorage.setItem("alislamiah_photos_lang",lang);
+  const q=sel=>document.querySelector(sel);
+  q("#homePage .welcome h1").textContent=t.welcome;q("#homePage .welcome p").textContent=t.sub;
+  $("searchInput").placeholder=t.search;$("recentsTitle").textContent=t.recents;
+  if(!$("searchInput").value.trim())$("sectionTitle").textContent=t.latest;
+  const smalls=document.querySelectorAll(".stat small");smalls[0].textContent=t.photos;smalls[1].textContent=t.videos;smalls[2].textContent=t.favs;
+  q(".add-box h3").textContent=t.media;q(".add-box p").textContent=t.browseSub;q(".primary-btn").textContent=t.browse;
+  const tabs=document.querySelectorAll(".tabs button");tabs[0].textContent=t.all;tabs[1].textContent=t.photos;tabs[2].textContent=t.videos;tabs[3].textContent=t.favs;
+  const nav=document.querySelectorAll(".nav-btn");[t.home,t.albums,t.favs,t.settings].forEach((x,i)=>nav[i].lastChild.textContent=x);
+  renderAll()}
+function cycleLang(){lang=lang==="ar"?"en":lang==="en"?"fr":"ar";applyLang()}
+window.cycleLang=cycleLang;window.shareCurrent=shareCurrent;
+
+function goPage(p){document.querySelectorAll("main > section").forEach(s=>s.style.display="none");$(p).style.display="block";
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+  if(p==="homePage")renderHome();if(p==="albumsPage")renderAlbums();if(p==="favoritesPage")renderFavorites()}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");currentFilter=b.dataset.filter;renderHome()}));
+function openSearch(){$("searchInput").focus()}
+$("searchInput").addEventListener("input",renderHome);
+function openViewer(id){const item=media.find(x=>x.id===id)||recents.find(x=>x.id===id);if(!item)return;currentItem=item;recents=[item,...recents.filter(x=>x.id!==item.id)];renderRecents();
+  $("viewerTitle").textContent=item.name;$("viewerDetails").textContent=`${item.type==="image"?"صورة":"فيديو"} • ${(item.size/1024/1024).toFixed(1)} MB`;
+  const c=$("viewerContent");c.innerHTML="";const url=getURL(item);
+  if(item.type==="image"){const i=document.createElement("img");i.src=url;c.appendChild(i)}
+  else{const v=document.createElement("video");v.src=url;v.controls=true;v.autoplay=true;c.appendChild(v)}
+  $("viewerFavorite").textContent=isFavorite(item.id)?"♥":"♡";$("viewer").style.display="flex"}
+function closeViewer(){$("viewer").style.display="none";$("viewerContent").innerHTML="";currentItem=null}
+function toggleCurrentFavorite(){if(!currentItem)return;toggleFavorite(currentItem.id);$("viewerFavorite").textContent=isFavorite(currentItem.id)?"♥":"♡"}
+function toggleMenu(){const m=$("menu");m.style.display=m.style.display==="block"?"none":"block"}
+function logout(){signOut(auth).then(()=>window.location.replace("signin.html"))}
+window.openSearch=openSearch;window.toggleMenu=toggleMenu;window.goPage=goPage;window.closeViewer=closeViewer;window.toggleCurrentFavorite=toggleCurrentFavorite;window.logout=logout;
+</script>
+</body>
+</html>
